@@ -1,10 +1,10 @@
 import { Route, Routes } from 'react-router'
-import SaveEditor from '@/pages/SaveEditor'
+import SaveEditorPage from '@/pages/SaveEditorPage'
 
 export default function App() {
   return (
     <Routes>
-      <Route index element={<SaveEditor />} />
+      <Route index element={<SaveEditorPage />} />
     </Routes>
   )
 }
