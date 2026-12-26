@@ -6,7 +6,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { decodeSave, SaveError, type SaveFile } from "@/lib/save";
+import { SaveContext } from "@/context/SaveContext";
+import {
+  decodeSave,
+  SaveError,
+  setValue,
+  type Path,
+  type SaveFile,
+  type SaveValue,
+} from "@/lib/save";
 import { cn } from "cn";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
@@ -51,16 +59,27 @@ export default function SaveEditorPage() {
     }
   }
 
+  function updateSave(path: Path, value: SaveValue) {
+    if (!saveFile) return;
+
+    setSaveFile({
+      name: saveFile.name,
+      save: setValue(saveFile.save, path, value),
+    });
+  }
+
   if (saveFile) {
     return (
-      <div className="flex flex-1 flex-col md:flex-row">
-        <SideNav
-          fileName={saveFile.name}
-          section={section}
-          onSectionChange={setSection}
-        />
-        <Content save={saveFile.save} section={section} />
-      </div>
+      <SaveContext value={{ save: saveFile.save, updateSave }}>
+        <div className="flex flex-1 flex-col md:flex-row">
+          <SideNav
+            fileName={saveFile.name}
+            section={section}
+            onSectionChange={setSection}
+          />
+          <Content section={section} />
+        </div>
+      </SaveContext>
     );
   } else {
     return (

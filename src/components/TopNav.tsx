@@ -23,7 +23,7 @@ export default function TopNav() {
                     buttonVariants({ variant: "ghost" }),
                     "relative text-muted-foreground",
                     isActive &&
-                      "text-foreground after:absolute after:inset-x-2.5 after:-bottom-[13px] after:h-0.5 after:bg-primary",
+                      "text-foreground after:absolute after:inset-x-2.5 after:-bottom-3.25 after:h-0.5 after:bg-primary",
                   )
                 }
               >

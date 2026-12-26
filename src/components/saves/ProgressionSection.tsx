@@ -5,9 +5,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { SaveFile } from "@/lib/save";
 
-export default function ProgressionSection({ save }: { save: SaveFile }) {
+export default function ProgressionSection() {
   return (
     <Card>
       <CardHeader>
