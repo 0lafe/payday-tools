@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet } from "react-router";
 
 const PAGES = [{ to: "/", label: "Save Editor" }];
 
-export default function SiteLayout() {
+export default function TopNav() {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="sticky top-0 z-10 border-b bg-card">

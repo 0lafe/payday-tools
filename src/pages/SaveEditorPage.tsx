@@ -11,12 +11,15 @@ import { cn } from "cn";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { FileUp } from "lucide-react";
+import Content from "@/components/saves/Content";
+import SideNav from "@/components/saves/SideNav";
 
 export default function SaveEditorPage() {
   const [saveFile, setSaveFile] = useState<{
     name: string;
     save: SaveFile;
   } | null>(null);
+  const [section, setSection] = useState("progression");
   const [errors, setErrors] = useState<string[]>([]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -50,9 +53,14 @@ export default function SaveEditorPage() {
 
   if (saveFile) {
     return (
-      <main className="flex flex-1 items-center justify-center p-6">
-        <Card className="w-full max-w-md">Save Loaded :)</Card>
-      </main>
+      <div className="flex flex-1 flex-col md:flex-row">
+        <SideNav
+          fileName={saveFile.name}
+          section={section}
+          onSectionChange={setSection}
+        />
+        <Content save={saveFile.save} section={section} />
+      </div>
     );
   } else {
     return (
