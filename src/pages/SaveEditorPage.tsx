@@ -50,17 +50,17 @@ export default function SaveEditorPage() {
 
   if (saveFile) {
     return (
-      <main className="flex min-h-svh items-center justify-center p-6">
+      <main className="flex flex-1 items-center justify-center p-6">
         <Card className="w-full max-w-md">Save Loaded :)</Card>
       </main>
     );
   } else {
     return (
-      <main className="flex min-h-svh items-center justify-center p-6">
+      <main className="flex flex-1 items-center justify-center p-6">
         <Card
           className={cn(
             "w-full max-w-md cursor-pointer",
-            isDragActive && "ring ring-payday-main bg-primary/10",
+            isDragActive && "ring ring-primary bg-primary/10",
           )}
           {...getRootProps()}
         >
@@ -75,7 +75,7 @@ export default function SaveEditorPage() {
             <CardContent
               className={cn(
                 "flex justify-center py-8",
-                isDragActive && "text-payday-main",
+                isDragActive && "text-primary",
               )}
             >
               <FileUp color="currentColor" size="48" />
