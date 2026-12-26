@@ -1,14 +1,13 @@
 import { md5 } from "@noble/hashes/legacy.js";
-import { concatBytes } from "@noble/hashes/utils.js";
+import { bytesToHex, concatBytes } from "@noble/hashes/utils.js";
 import { SaveError } from "./error.ts";
 
 // first four bytes of file always 10
 const VERSION = 10;
 const VERSION_BYTE_LENGTH = 4;
+
 // how many individual sections of data are stored
 const SECTION_COUNT = 7;
-// length of the md5 hash
-const HASH_SIZE = 16;
 
 // unique key from the game exe
 const XOR_KEY = [
@@ -32,6 +31,7 @@ export function scramble(input: Uint8Array) {
   });
 }
 
+// end of file hash contains version number in the hash and salts the hash
 function fileHash(data: Uint8Array) {
   return md5(
     data.map((byte, index) => {
@@ -46,8 +46,9 @@ function fileHash(data: Uint8Array) {
   );
 }
 
-function sameBytes(a: Uint8Array, b: Uint8Array) {
-  return a.length === b.length && a.every((byte, i) => byte === b[i]);
+// end of section hash excludes version and does not salt
+function sectionHash(data: Uint8Array) {
+  return md5(data.subarray(VERSION_BYTE_LENGTH));
 }
 
 function viewOf(data: Uint8Array): DataView {
@@ -57,43 +58,41 @@ function viewOf(data: Uint8Array): DataView {
 function uint32(value: number): Uint8Array {
   const bytes = new Uint8Array(4);
   viewOf(bytes).setUint32(0, value, true);
+
   return bytes;
 }
 
-type HashFunction = (body: Uint8Array) => Uint8Array;
+// removes leading version and trailing hash while validating both
+export function unwrap(wrapped: Uint8Array, section: boolean) {
+  const body = wrapped.subarray(0, -md5.outputLen);
 
-// a section's hash skips its version, the file's hash doesn't
-export const sectionHash: HashFunction = (body) =>
-  md5(body.subarray(VERSION_BYTE_LENGTH));
-
-/** Adds the version and hash around some data. */
-export function wrap(data: Uint8Array, hash: HashFunction) {
-  const body = concatBytes(uint32(VERSION), data);
-
-  return concatBytes(body, hash(body));
-}
-
-/** Checks the version and hash, and returns the data between them. */
-export function unwrap(wrapped: Uint8Array, hash: HashFunction) {
-  const body = wrapped.subarray(0, -HASH_SIZE);
-
-  if (
-    body.length < VERSION_BYTE_LENGTH ||
-    viewOf(body).getUint32(0, true) !== VERSION
-  ) {
-    throw new SaveError("This isn't a supported PAYDAY 2 save file.");
+  if (viewOf(body).getUint32(0, true) !== VERSION) {
+    throw new SaveError("File version mismatch");
   }
 
-  if (!sameBytes(hash(body), wrapped.subarray(-HASH_SIZE))) {
-    throw new SaveError("This save file is damaged: a checksum is wrong.");
+  const hash = section ? sectionHash(body) : fileHash(body);
+
+  if (bytesToHex(hash) !== bytesToHex(wrapped.subarray(-md5.outputLen))) {
+    throw new SaveError("File hash does not match data");
   }
 
   return body.subarray(VERSION_BYTE_LENGTH);
 }
 
+// readds leading version and trailing hash
+export function wrap(data: Uint8Array, section: boolean) {
+  const body = concatBytes(uint32(VERSION), data);
+
+  if (section) {
+    return concatBytes(body, sectionHash(body));
+  } else {
+    return concatBytes(body, fileHash(body));
+  }
+}
+
 // Splits raw save file into readable sections
 export function readContainer(file: Uint8Array) {
-  const data = unwrap(scramble(file), fileHash);
+  const data = unwrap(scramble(file), false);
   const view = viewOf(data);
 
   const sections = [];
@@ -129,5 +128,5 @@ export function writeContainer(sections: Uint8Array[]) {
     section,
   ]);
 
-  return scramble(wrap(concatBytes(...withSizes), fileHash));
+  return scramble(wrap(concatBytes(...withSizes), false));
 }

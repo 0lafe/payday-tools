@@ -1,10 +1,4 @@
-import {
-  readContainer,
-  sectionHash,
-  unwrap,
-  wrap,
-  writeContainer,
-} from "./container.ts";
+import { readContainer, unwrap, wrap, writeContainer } from "./container.ts";
 import { parseLua, serializeLua } from "./lua.ts";
 import type { SaveTable } from "./lua.ts";
 
@@ -24,7 +18,7 @@ const DATA_SECTION = 1;
 
 export function decodeSave(file: Uint8Array): SaveFile {
   const parsedSave = readContainer(file);
-  const data = parseLua(unwrap(parsedSave[DATA_SECTION], sectionHash));
+  const data = parseLua(unwrap(parsedSave[DATA_SECTION], true));
 
   return {
     parsedSave,
@@ -33,7 +27,7 @@ export function decodeSave(file: Uint8Array): SaveFile {
 }
 
 export function encodeSave({ parsedSave, data }: SaveFile) {
-  const rawData = wrap(serializeLua(data), sectionHash);
+  const rawData = wrap(serializeLua(data), true);
 
   return writeContainer(parsedSave.with(DATA_SECTION, rawData));
 }
