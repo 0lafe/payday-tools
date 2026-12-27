@@ -17,7 +17,11 @@ export default function ProgressionSection() {
         <CardDescription>Money, level and unlocks</CardDescription>
       </CardHeader>
       <CardContent>
-        <NumberField label="Spending cash" path={["MoneyManager", "total"]} />
+        <NumberField
+          label="Spending cash"
+          path={["MoneyManager", "total"]}
+          max={Number.MAX_VALUE}
+        />
       </CardContent>
     </Card>
   );

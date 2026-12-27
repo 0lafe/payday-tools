@@ -1,4 +1,9 @@
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { useSave } from "@/context/SaveContext";
 import { getNumber, type Path } from "@/lib/save";
@@ -16,7 +21,7 @@ export default function NumberField({
   label,
   path,
   min = 0,
-  max = Infinity,
+  max = (2 - 2 ** -23) * 2 ** 127,
   maxButton = true,
 }: NumberFieldProps) {
   const { save, updateSave } = useSave();
@@ -52,19 +57,36 @@ export default function NumberField({
     }
   };
 
+  const maxValue = () => {
+    updateSave(path, max);
+  };
+
   return (
     <div className="grid gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        inputMode="numeric"
-        autoComplete="off"
-        value={draft ?? value}
-        disabled={value === undefined}
-        onChange={handleChange}
-        onBlur={commit}
-        onKeyDown={handleKeyDown}
-      />
+      <InputGroup>
+        <InputGroupInput
+          id={id}
+          inputMode="numeric"
+          autoComplete="off"
+          value={draft ?? value ?? ""}
+          disabled={value === undefined}
+          onChange={handleChange}
+          onBlur={commit}
+          onKeyDown={handleKeyDown}
+        />
+        {maxButton && (
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              onClick={maxValue}
+              disabled={value === undefined}
+              aria-label={`Set ${label} to maximum`}
+            >
+              Max
+            </InputGroupButton>
+          </InputGroupAddon>
+        )}
+      </InputGroup>
     </div>
   );
 }
