@@ -9,5 +9,9 @@ type SaveContextValue = {
 export const SaveContext = createContext<SaveContextValue | null>(null);
 
 export function useSave() {
-  return useContext(SaveContext);
+  const context = useContext(SaveContext);
+
+  if (!context) throw new Error("useSave used outside of context");
+
+  return context;
 }

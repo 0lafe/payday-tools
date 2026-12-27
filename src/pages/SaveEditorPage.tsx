@@ -41,8 +41,10 @@ export default function SaveEditorPage() {
         }),
       );
     },
+    accept: {
+      "application/x-pd2-save": [".sav"],
+    },
     multiple: false,
-    accept: { "application/x-pd2-save": [".sav"] },
   });
 
   async function handleFile(file: File) {
@@ -60,11 +62,13 @@ export default function SaveEditorPage() {
   }
 
   function updateSave(path: Path, value: SaveValue) {
-    if (!saveFile) return;
+    setSaveFile((prev) => {
+      if (!prev) return null;
 
-    setSaveFile({
-      name: saveFile.name,
-      save: setValue(saveFile.save, path, value),
+      return {
+        ...prev,
+        save: setValue(prev.save, path, value),
+      };
     });
   }
 

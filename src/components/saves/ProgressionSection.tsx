@@ -1,3 +1,4 @@
+import NumberField from "@/components/saves/NumberField";
 import {
   Card,
   CardContent,
@@ -15,8 +16,8 @@ export default function ProgressionSection() {
         </CardTitle>
         <CardDescription>Money, level and unlocks</CardDescription>
       </CardHeader>
-      <CardContent className="text-muted-foreground">
-        Nothing to edit here yet.
+      <CardContent>
+        <NumberField label="Spending cash" path={["MoneyManager", "total"]} />
       </CardContent>
     </Card>
   );
